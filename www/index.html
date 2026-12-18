@@ -1,518 +1,230 @@
-<!-- © 2026 Rafay -->
 <!DOCTYPE html>
+<!-- © 2026 Rafay -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a1830">
+<meta name="theme-color" content="#b71c1c">
 <title>PDF Viewer</title>
 <style>
-:root{
-  --bg:#12112a; --card:#1d1b3a; --text:#eceaf8; --muted:#9b98c4;
-  --accent:#7c6cf0; --line:#2e2b55; --danger:#e63946;
-}
-body.light{
-  --bg:#f3f2fb; --card:#ffffff; --text:#16142b; --muted:#6b6890;
-  --accent:#6c5ce7; --line:#e2e0f2; --danger:#d62839;
-}
+:root{color-scheme:light dark;--bg:#eef0f3;--fg:#1a1c20;--mut:#646a73;--acc:#c62828;--ln:#d6d9de;--hd:#b71c1c;--si:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px))}
+@media(prefers-color-scheme:dark){:root{--bg:#111317;--fg:#e9ebef;--mut:#9097a1;--ln:#262a31;--hd:#7f1a1a;--acc:#e53935}}
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  transition:background .2s,color .2s;
-}
-.hidden{display:none!important}
-
-/* HOME */
-#home{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:96px}
-header{display:flex;align-items:center;justify-content:space-between;
-  padding:18px 18px 12px;gap:12px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px;
-  background:linear-gradient(160deg,#7c6cf0,#4b3fd6);
-  display:flex;align-items:center;justify-content:center}
-.brand h1{font-size:18px;margin:0;letter-spacing:.2px}
-.brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);
-  width:42px;height:42px;border-radius:12px;font-size:18px;cursor:pointer}
-main{flex:1;padding:0 14px}
-#empty{text-align:center;padding:70px 20px;color:var(--muted)}
-#empty .big{font-size:52px;margin-bottom:10px}
-#empty b{color:var(--text);display:block;font-size:16px;margin-bottom:4px}
-#empty p{margin:0;font-size:13px}
-
-ul#list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);
-  border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}
-.item:active{transform:scale(.99)}
-.doc{width:42px;height:42px;flex:0 0 42px;border-radius:11px;
-  background:linear-gradient(160deg,#7c6cf0,#4b3fd6);
-  display:flex;align-items:center;justify-content:center;font-size:20px}
-.meta{flex:1;min-width:0}
-.name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:12px;color:var(--muted);margin-top:3px}
-.del{background:transparent;border:1px solid var(--line);color:var(--danger);
-  border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer}
-
-footer{padding:14px;text-align:center;font-size:12px;color:var(--muted)}
-
-.fab{position:fixed;right:18px;bottom:26px;width:60px;height:60px;border-radius:50%;
-  background:linear-gradient(160deg,#7c6cf0,#4b3fd6);color:#fff;font-size:32px;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 10px 24px rgba(76,59,214,.45);cursor:pointer;user-select:none}
-
-/* VIEWER */
-#viewer{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:50}
-.topbar{display:flex;align-items:center;gap:10px;padding:12px 12px;
-  border-bottom:1px solid var(--line);background:var(--card)}
-.topbar button{background:transparent;border:1px solid var(--line);color:var(--text);
-  border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
-#back{font-size:22px;padding:4px 14px;line-height:1}
-.vtitle{flex:1;font-size:14px;font-weight:600;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-.subbar{display:flex;align-items:center;gap:8px;padding:8px 12px;
-  border-bottom:1px solid var(--line)}
-.subbar button{background:var(--card);border:1px solid var(--line);color:var(--text);
-  border-radius:9px;padding:6px 12px;font-size:13px;cursor:pointer}
-#status{font-size:12px;color:var(--muted);margin-left:auto;padding-right:4px}
-
-#vbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px}
-iframe.pdf{width:100%;height:100%;border:0;border-radius:12px;background:#fff}
-.note{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);
-  border-radius:10px;padding:9px 12px;margin-bottom:10px}
-.pages{display:flex;flex-direction:column;gap:14px}
-.page{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
-  font-family:ui-monospace,Menlo,Consolas,monospace}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;background:var(--hd);color:#fff;padding:calc(var(--si) + 6px) 6px 6px;min-height:58px}
+header b{flex:1;padding:0 10px;font:600 19px Georgia,'Noto Serif',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{flex:none;border:0;background:none;color:#fff;font-size:24px;width:44px;height:44px;border-radius:50%}
+header button:active{background:#fff3}
+#home{flex:1;overflow:auto;padding:22px 20px calc(24px + var(--sb))}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:22px}.top svg{flex:none;width:72px;height:72px}
+.top h1{margin:0;font:700 30px/1.1 Georgia,'Noto Serif',serif}.top p,.mut,.by{margin:4px 0 0;color:var(--mut)}
+.open{display:block;text-align:center;background:var(--acc);color:#fff;font-weight:600;font-size:18px;padding:17px;border-radius:12px;margin-bottom:28px}
+.open:active{filter:brightness(.88)}
+h2{margin:0 0 4px;font:600 20px Georgia,'Noto Serif',serif}
+.item{display:flex;align-items:center;gap:8px;padding:13px 0;border-bottom:1px solid var(--ln)}
+.item:active{opacity:.6}
+.tx{flex:1;min-width:0}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx small{color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);font-size:18px;width:44px;height:44px}
+.by{text-align:center;margin-top:32px;font-size:14px}
+#vw{flex:1;position:relative;min-height:0}
+#sc{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;background:#7d838c}
+#pg{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 8px;width:max-content;min-width:100%}
+.pg{flex:none;background:#fff;box-shadow:0 1px 6px #0006}.pg canvas{display:block;width:100%;height:100%}
+.night .pg{background:#111}.night canvas{filter:invert(1) hue-rotate(180deg)}
+#pi{position:absolute;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);border:0;background:#000c;color:#fff;border-radius:22px;padding:9px 18px;font-size:15px}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(24px + var(--sb));background:#23262b;color:#fff;padding:12px 16px;border-radius:10px;text-align:center;z-index:9}
 </style>
 </head>
 <body>
-
-<div id="home">
-  <header>
-    <div class="brand">
-      <div class="logo">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M6 3h8l4 4v14H6V3z" fill="#fff"/>
-          <path d="M14 3l4 4h-4V3z" fill="#c9c4ff"/>
-          <rect x="8.5" y="11" width="7" height="1.6" rx=".8" fill="#7c6cf0"/>
-          <rect x="8.5" y="14.5" width="7" height="1.6" rx=".8" fill="#e63946"/>
-        </svg>
-      </div>
-      <div>
-        <h1>PDF Viewer</h1>
-        <p>Offline · Private</p>
-      </div>
-    </div>
-    <button id="theme" class="icon-btn" title="Theme">🌙</button>
-  </header>
-
-  <main>
-    <div id="empty">
-      <div class="big">📄</div>
-      <b>No PDFs yet</b>
-      <p>Tap the <b>+</b> button to add a file from your phone.</p>
-    </div>
-    <ul id="list"></ul>
-  </main>
-
-  <footer>Made by Rafay</footer>
-</div>
-
-<label for="file" class="fab">+</label>
-<input type="file" id="file" accept="application/pdf" multiple hidden>
-
-<div id="viewer" class="hidden">
-  <div class="topbar">
-    <button id="back">‹</button>
-    <div class="vtitle" id="vtitle"></div>
-    <button id="mode">Page</button>
-  </div>
-  <div class="subbar">
-    <button id="fsDown">A−</button>
-    <button id="fsUp">A+</button>
-    <span id="status"></span>
-  </div>
-  <div id="vbody"></div>
-</div>
-
+<header><button id="back" hidden aria-label="Back">←</button><b id="ttl">PDF Viewer</b><button id="nt" hidden aria-label="Night mode">☾</button><button id="zo" hidden aria-label="Zoom out">−</button><button id="zi" hidden aria-label="Zoom in">+</button></header>
+<main id="home">
+<div class="top"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#C62828"/><path d="M170 148a28 28 0 0 1 28-28h96l48 48v196a28 28 0 0 1-28 28H198a28 28 0 0 1-28-28z" fill="#fff"/><path d="M294 120l48 48h-20a28 28 0 0 1-28-28z" fill="#F4B8B8"/><g fill="#D5D9DE"><rect x="198" y="198" width="116" height="12" rx="6"/><rect x="198" y="224" width="88" height="12" rx="6"/><rect x="198" y="250" width="116" height="12" rx="6"/></g><rect x="170" y="288" width="172" height="62" fill="#C62828"/><path d="M197 335V303h14a9 9 0 0 1 0 18h-14M241 303h8a16 16 0 0 1 16 16 16 16 0 0 1-16 16h-8zM285 335V303h24M285 319h18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>PDF Viewer</h1><p>Read PDFs offline on your phone</p></div></div>
+<label class="open">Open a PDF<input id="f" type="file" accept="application/pdf,.pdf" hidden></label>
+<h2>Recent files</h2><div id="list"></div>
+<p class="by">Made by Rafay</p>
+</main>
+<div id="vw" hidden><div id="sc"><div id="pg"></div></div><button id="pi" aria-label="Go to page"></button></div>
+<div id="msg" hidden></div>
 <script>
+// © 2026 Rafay. PDF Viewer: original code, no libraries.
 'use strict';
-const el = id => document.getElementById(id);
-
-/* ================= utils ================= */
-function fmtSize(n){ return n<1024? n+' B' : n<1048576? (n/1024).toFixed(0)+' KB' : (n/1048576).toFixed(1)+' MB'; }
-function latin1(bytes){
-  let s=''; const CH=0x8000;
-  for(let i=0;i<bytes.length;i+=CH) s += String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
-  return s;
+//#core
+const mul=(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];
+const b2s=b=>{let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return r};
+class Ref{constructor(n){this.n=n}}
+class Str{constructor(v){this.v=v}}
+class Kw{constructor(v){this.v=v}}
+class Stm{constructor(d,raw){this.d=d;this.raw=raw}}
+const isD=o=>!!o&&o.constructor===undefined;
+const WS=/[\0\t\n\f\r ]/,DL=/[\0\t\n\f\r ()<>\[\]{}\/%]/,NUM=/[+-]?(?:\d+\.?\d*|\.\d+)/y,REF=/\s+\d+\s+R(?![^\s\[\]<>\/(%])/y;
+class Lx{
+ constructor(s,p,r){this.s=s;this.p=p||0;this.r=r}
+ skip(){const s=this.s;while(this.p<s.length){const c=s[this.p];if(c==='%'){while(this.p<s.length&&s[this.p]!=='\n'&&s[this.p]!=='\r')this.p++}else if(WS.test(c))this.p++;else break}}
+ get(){
+  this.skip();const s=this.s,c=s[this.p];if(c===undefined)return undefined;
+  if(c==='/'){let q=this.p+1;while(q<s.length&&!DL.test(s[q]))q++;const n=s.slice(this.p+1,q).replace(/#([0-9a-fA-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));this.p=q;return n}
+  if(c==='('){let d=1,r='',i=this.p+1;
+   for(;i<s.length;i++){const k=s[i];
+    if(k==='\\'){const n=s[++i];
+     if(n==='n')r+='\n';else if(n==='r')r+='\r';else if(n==='t')r+='\t';else if(n==='b')r+='\b';else if(n==='f')r+='\f';
+     else if(n>='0'&&n<='7'){let o=n;while(o.length<3&&s[i+1]>='0'&&s[i+1]<='7')o+=s[++i];r+=String.fromCharCode(parseInt(o,8)&255)}
+     else if(n==='\r'){if(s[i+1]==='\n')i++}else if(n!=='\n')r+=n}
+    else if(k==='('){d++;r+=k}else if(k===')'){if(--d===0)break;r+=k}else r+=k}
+   this.p=i+1;return new Str(r)}
+  if(c==='<'){
+   if(s[this.p+1]==='<'){this.p+=2;const d=Object.create(null);
+    for(;;){this.skip();if(this.p>=s.length)break;if(s[this.p]==='>'){this.p+=2;break}
+     const k=this.get();if(typeof k!=='string')continue;this.skip();d[k]=s[this.p]==='>'?null:this.get()}
+    return d}
+   const e=s.indexOf('>',this.p),h=s.slice(this.p+1,e<0?s.length:e).replace(/[^0-9a-fA-F]/g,'');this.p=e<0?s.length:e+1;
+   return new Str((h.length%2?h+'0':h).replace(/../g,x=>String.fromCharCode(parseInt(x,16))))}
+  if(c==='['){this.p++;const a=[];for(;;){this.skip();if(this.p>=s.length)break;if(s[this.p]===']'){this.p++;break}a.push(this.get())}return a}
+  NUM.lastIndex=this.p;const m=NUM.exec(s);
+  if(m){this.p+=m[0].length;const v=parseFloat(m[0]);
+   if(this.r&&v>=0&&Number.isInteger(v)){REF.lastIndex=this.p;const r=REF.exec(s);if(r){this.p+=r[0].length;return new Ref(v)}}
+   return v}
+  let q=this.p;while(q<s.length&&!DL.test(s[q]))q++;if(q===this.p)q++;
+  const w=s.slice(this.p,q);this.p=q;return w==='true'?true:w==='false'?false:w==='null'?null:new Kw(w)}
 }
-let WIN=null;
-function win1252(str){
-  if(!WIN){ const td=new TextDecoder('windows-1252'); WIN=[]; const a=new Uint8Array(1);
-    for(let i=0;i<256;i++){ a[0]=i; WIN[i]=td.decode(a); } }
-  let r=''; for(let i=0;i<str.length;i++) r += WIN[str.charCodeAt(i)&255];
-  return r;
-}
-
-/* ================= IndexedDB ================= */
-let _db=null;
-function db(){
-  if(_db) return _db;
-  _db = new Promise((res,rej)=>{
-    const r = indexedDB.open('pdfviewer',1);
-    r.onupgradeneeded = ()=>{ const d=r.result; if(!d.objectStoreNames.contains('files')) d.createObjectStore('files',{keyPath:'id'}); };
-    r.onsuccess = ()=>res(r.result);
-    r.onerror = ()=>rej(r.error);
-  });
-  return _db;
-}
-async function dbAll(){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction('files','readonly'); const q=t.objectStore('files').getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
-async function dbGet(id){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction('files','readonly'); const q=t.objectStore('files').get(id); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
-async function dbPut(o){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction('files','readwrite'); t.objectStore('files').put(o); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
-async function dbDel(id){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction('files','readwrite'); t.objectStore('files').delete(id); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
-
-/* ================= PDF mini-parser ================= */
-class Name { constructor(n){ this.name=n; } }
-class Ref  { constructor(n){ this.num=n; } }
-const isName = (v,n)=> v instanceof Name && v.name===n;
-
-function hexStr(h){
-  h = h.replace(/[^0-9A-Fa-f]/g,'');
-  if(h.length%2) h+='0';
-  let r=''; for(let i=0;i<h.length;i+=2) r += String.fromCharCode(parseInt(h.substr(i,2),16));
-  return r;
-}
-
-class P {
-  constructor(s,i,pdf){ this.s=s; this.i=i||0; this.pdf=pdf||null; }
-  ws(){
-    const s=this.s, L=s.length;
-    for(;;){
-      if(this.i>=L) break;
-      const c=s.charCodeAt(this.i);
-      if(c===0||c===9||c===10||c===12||c===13||c===32){ this.i++; continue; }
-      if(c===37){ while(this.i<L){ const d=s.charCodeAt(this.i); if(d===10||d===13) break; this.i++; } continue; }
-      break;
-    }
-  }
-  name(){
-    const s=this.s; this.i++; let n='';
-    while(this.i<s.length){
-      const c=s[this.i];
-      if(' \t\r\n\f\0()<>[]{}/%'.indexOf(c)>=0) break;
-      n+=c; this.i++;
-    }
-    return n;
-  }
-  parse(){
-    this.ws();
-    const s=this.s, c=s[this.i];
-    if(c===undefined) return null;
-    if(c==='<' && s[this.i+1]==='<'){
-      this.i+=2; const d={};
-      for(;;){
-        this.ws();
-        if(this.i>=s.length) break;
-        if(s[this.i]==='>' && s[this.i+1]==='>'){ this.i+=2; break; }
-        if(s[this.i]!=='/'){ this.i++; continue; }
-        const key=this.name();
-        d[key]=this.parse();
-      }
-      const save=this.i; this.ws();
-      if(s.startsWith('stream',this.i)) return this.readStream(d);
-      this.i=save; return d;
-    }
-    if(c==='<'){ this.i++; let h=''; while(this.i<s.length && s[this.i]!=='>') h+=s[this.i++]; this.i++; return hexStr(h); }
-    if(c==='['){
-      this.i++; const a=[];
-      for(;;){
-        this.ws();
-        if(this.i>=s.length) break;
-        if(s[this.i]===']'){ this.i++; break; }
-        const before=this.i; a.push(this.parse());
-        if(this.i===before) this.i++;
-      }
-      return a;
-    }
-    if(c==='('){
-      this.i++; let depth=1, out='';
-      while(this.i<s.length){
-        const ch=s[this.i++];
-        if(ch==='\\'){
-          const e=s[this.i++];
-          if(e==='n') out+='\n'; else if(e==='r') out+='\r'; else if(e==='t') out+='\t';
-          else if(e==='b') out+='\b'; else if(e==='f') out+='\f';
-          else if(e==='\r'){ if(s[this.i]==='\n') this.i++; }
-          else if(e==='\n'){ }
-          else if(e>='0'&&e<='7'){ let o=e; for(let k=0;k<2;k++){ const d=s[this.i]; if(d>='0'&&d<='7'){ o+=d; this.i++; } else break; } out+=String.fromCharCode(parseInt(o,8)&255); }
-          else out+=e;
-        }
-        else if(ch==='('){ depth++; out+='('; }
-        else if(ch===')'){ depth--; if(depth===0) break; out+=')'; }
-        else out+=ch;
-      }
-      return out;
-    }
-    if(c==='/') return new Name(this.name());
-    const start=this.i;
-    while(this.i<s.length && ' \t\r\n\f\0()<>[]{}/%'.indexOf(s[this.i])<0) this.i++;
-    const tok=s.slice(start,this.i);
-    if(tok==='true') return true;
-    if(tok==='false') return false;
-    if(tok==='null') return null;
-    if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(tok)){
-      if(/^\d+$/.test(tok)){
-        const save=this.i; this.ws();
-        const s2=this.i; while(this.i<s.length && s[this.i]>='0' && s[this.i]<='9') this.i++;
-        const t2=s.slice(s2,this.i);
-        if(/^\d+$/.test(t2)){
-          this.ws();
-          if(s[this.i]==='R' && !/[A-Za-z]/.test(s[this.i+1]||'')){ this.i++; return new Ref(+tok); }
-        }
-        this.i=save;
-      }
-      return parseFloat(tok);
-    }
-    return { kw: tok };
-  }
-  readStream(dict){
-    const s=this.s;
-    if(s.startsWith('stream',this.i)){ this.i+=6; if(s[this.i]==='\r') this.i++; if(s[this.i]==='\n') this.i++; }
-    const start=this.i;
-    let len=dict.Length;
-    if(len instanceof Ref && this.pdf) len=this.pdf.getVal(len.num);
-    if(typeof len!=='number' || len<0 || start+len>s.length){
-      const e=s.indexOf('endstream',start);
-      len = e<0 ? Math.max(0,s.length-start) : e-start;
-    }
-    const raw=new Uint8Array(len);
-    for(let k=0;k<len;k++) raw[k]=s.charCodeAt(start+k)&255;
-    const e2=s.indexOf('endstream', start+len);
-    this.i = e2<0 ? start+len : e2+9;
-    return { __stream:true, dict, raw };
-  }
-}
-
-class PDF {
-  constructor(bytes){
-    this.bytes=bytes; this.s=latin1(bytes);
-    this.offsets=new Map(); this.cache=new Map();
-    const re=/(\d+)\s+(\d+)\s+obj\b/g; let m;
-    while((m=re.exec(this.s))) this.offsets.set(+m[1], m.index+m[0].length);
-  }
-  getVal(num){
-    if(this.cache.has(num)) return this.cache.get(num);
-    const off=this.offsets.get(num);
-    if(off===undefined) return null;
-    this.cache.set(num,null);
-    let v=null;
-    try{ v=new P(this.s,off,this).parse(); }catch(e){ v=null; }
-    this.cache.set(num,v);
-    return v;
-  }
-  resolve(v){ return v instanceof Ref ? this.getVal(v.num) : v; }
-  async init(){
-    for(const n of [...this.offsets.keys()]){
-      const off=this.offsets.get(n);
-      if(this.s.substr(off,900).indexOf('/ObjStm')<0) continue;
-      const obj=this.getVal(n);
-      if(!obj || !obj.__stream || !isName(obj.dict.Type,'ObjStm')) continue;
-      let data=null;
-      try{ data=await decodeStream(obj); }catch(e){ continue; }
-      if(!data) continue;
-      const s2=latin1(data), N=obj.dict.N||0, First=obj.dict.First||0;
-      const p=new P(s2,0,this); const pairs=[];
-      for(let k=0;k<N;k++){ const a=p.parse(), b=p.parse(); if(typeof a==='number'&&typeof b==='number') pairs.push([a,b]); }
-      for(const [num,o2] of pairs){
-        if(!this.offsets.has(num) && !this.cache.has(num)){
-          try{ this.cache.set(num, new P(s2, First+o2, this).parse()); }catch(e){}
-        }
-      }
-    }
-  }
-}
-
-async function inflate(bytes){
-  const mk = async (fmt)=>{
-    const ds=new DecompressionStream(fmt);
-    const st=new Blob([bytes]).stream().pipeThrough(ds);
-    return new Uint8Array(await new Response(st).arrayBuffer());
-  };
-  try{ return await mk('deflate'); }catch(e){ return await mk('deflate-raw'); }
-}
-async function decodeStream(st){
-  const d=st.dict;
-  let f=d.Filter, filters=[];
-  if(f instanceof Name) filters=[f.name];
-  else if(Array.isArray(f)) filters=f.map(x=>x instanceof Name?x.name:'').filter(Boolean);
-  let data=st.raw;
-  for(const name of filters){
-    if(name==='FlateDecode'||name==='Fl') data=await inflate(data);
-    else if(name==='ASCIIHexDecode'||name==='AHx'){
-      let h=''; for(const b of data) h+=String.fromCharCode(b);
-      const s=hexStr(h); const out=new Uint8Array(s.length);
-      for(let i=0;i<s.length;i++) out[i]=s.charCodeAt(i)&255; data=out;
-    } else return null;
-  }
-  return data;
-}
-
-/* ---- CMap / fonts ---- */
-function hexToUnicode(h){
-  let r='';
-  if(h.length%4===2 && h.length===2) return String.fromCharCode(parseInt(h,16));
-  for(let i=0;i+3<h.length;i+=4) r+=String.fromCharCode(parseInt(h.substr(i,4),16));
-  if(h.length%4===2) r+=String.fromCharCode(parseInt(h.substr(h.length-2,2),16));
-  return r;
-}
-function parseCMap(s){
-  const map={}; let m;
-  const cr=/beginbfchar([\s\S]*?)endbfchar/g;
-  while((m=cr.exec(s))){
-    const re=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g; let x;
-    while((x=re.exec(m[1]))) map[parseInt(x[1],16)] = hexToUnicode(x[2]);
-  }
-  const rr=/beginbfrange([\s\S]*?)endbfrange/g;
-  while((m=rr.exec(s))){
-    const re=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<([0-9A-Fa-f]+)>|\[([\s\S]*?)\])/g; let x;
-    while((x=re.exec(m[1]))){
-      const lo=parseInt(x[1],16), hi=parseInt(x[2],16);
-      if(x[4]!==undefined){
-        const base=parseInt(x[4],16);
-        for(let c=lo;c<=hi && c-lo<65536;c++)
-          map[c]=hexToUnicode((base+(c-lo)).toString(16).padStart(x[4].length,'0'));
-      } else {
-        const arr=[...x[5].matchAll(/<([0-9A-Fa-f]+)>/g)].map(y=>y[1]);
-        for(let c=lo;c<=hi && (c-lo)<arr.length;c++) map[c]=hexToUnicode(arr[c-lo]);
-      }
-    }
-  }
-  return map;
-}
-async function pageFonts(res, pdf, cache){
-  const out={};
-  if(!res) return out;
-  const f=pdf.resolve(res.Font);
-  if(!f || typeof f!=='object' || Array.isArray(f)) return out;
-  for(const k of Object.keys(f)){
-    const ref=f[k];
-    const id = ref instanceof Ref ? ref.num : null;
-    if(id!==null && cache[id]){ out[k]=cache[id]; continue; }
-    const fd=pdf.resolve(ref);
-    const fnt={ map:{}, hasMap:false, twoByte:false };
-    if(fd && typeof fd==='object' && !Array.isArray(fd)){
-      if(isName(fd.Subtype,'Type0')) fnt.twoByte=true;
-      const tu=pdf.resolve(fd.ToUnicode);
-      if(tu && tu.__stream){
-        try{
-          const data=await decodeStream(tu);
-          if(data){ fnt.map=parseCMap(latin1(data)); fnt.hasMap=Object.keys(fnt.map).length>0; }
-        }catch(e){}
-      }
-    }
-    if(id!==null) cache[id]=fnt;
-    out[k]=fnt;
-  }
-  return out;
-}
-function decodeBytes(str, font){
-  if(!font) return win1252(str);
-  if(font.twoByte){
-    let r='';
-    for(let i=0;i+1<str.length;i+=2){
-      const code=(str.charCodeAt(i)<<8)|str.charCodeAt(i+1);
-      const m=font.map[code];
-      r += m!==undefined ? m : '';
-    }
-    return r;
-  }
-  if(font.hasMap){
-    let r='';
-    for(let i=0;i<str.length;i++){
-      const c=str.charCodeAt(i), m=font.map[c];
-      r += m!==undefined ? m : (c>=32&&c<127? String.fromCharCode(c) : '');
-    }
-    return r;
-  }
-  return win1252(str);
-}
-
-/* ---- content stream text ---- */
-function contentText(s, fonts){
-  let i=0, n=s.length;
-  const stack=[];
-  let font=null, fontSize=12, leading=0;
-  let tx=0, ty=0, lx=0, ly=0;
-  let lastX=null, lastY=null, out='';
-
-  function skipWs(){
-    while(i<n){
-      const c=s.charCodeAt(i);
-      if(c===32||c===10||c===13||c===9||c===12||c===0){ i++; continue; }
-      if(c===37){ while(i<n && s.charCodeAt(i)!==10 && s.charCodeAt(i)!==13) i++; continue; }
-      break;
-    }
-  }
-  function readTok(){
-    skipWs();
-    if(i>=n) return null;
-    const c=s[i];
-    if(c==='('){
-      i++; let depth=1, o='';
-      while(i<n){
-        const ch=s[i++];
-        if(ch==='\\'){
-          const e=s[i++];
-          if(e==='n') o+='\n'; else if(e==='r') o+='\r'; else if(e==='t') o+='\t';
-          else if(e==='b') o+='\b'; else if(e==='f') o+='\f';
-          else if(e==='\r'){ if(s[i]==='\n') i++; }
-          else if(e==='\n'){}
-          else if(e>='0'&&e<='7'){ let q=e; for(let k=0;k<2;k++){ const d=s[i]; if(d>='0'&&d<='7'){ q+=d; i++; } else break; } o+=String.fromCharCode(parseInt(q,8)&255); }
-          else o+=e;
-        } else if(ch==='('){ depth++; o+='('; }
-        else if(ch===')'){ depth--; if(depth===0) break; o+=')'; }
-        else o+=ch;
-      }
-      return { t:'s', v:o };
-    }
-    if(c==='<' && s[i+1]==='<'){ i+=2; return { t:'op', v:'<<' }; }
-    if(c==='<'){ i++; let h=''; while(i<n && s[i]!=='>') h+=s[i++]; i++; return { t:'s', v:hexStr(h) }; }
-    if(c==='['){ i++; return { t:'op', v:'[' }; }
-    if(c===']'){ i++; return { t:'op', v:']' }; }
-    if(c==='/'){ i++; let nm=''; while(i<n && ' \t\r\n\f\0()<>[]{}/%'.indexOf(s[i])<0) nm+=s[i++]; return { t:'n', v:nm }; }
-    if(c==='{'||c==='}'){ i++; return { t:'op', v:c }; }
-    const st=i;
-    while(i<n && ' \t\r\n\f\0()<>[]{}/%'.indexOf(s[i])<0) i++;
-    const tok=s.slice(st,i);
-    if(!tok){ i++; return null; }
-    if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(tok)) return { t:'num', v:parseFloat(tok) };
-    return { t:'op', v:tok };
-  }
-  function emit(text){
-    if(!text) return;
-    const x=tx, y=ty;
-    if(lastY!==null){
-      if(Math.abs(y-lastY) > fontSize*0.6) out+='\n';
-      else if(x-lastX > fontSize*0.25) out+=' ';
-    }
-    out+=text;
-    lastX = x + text.length*fontSize*0.5;
-    lastY = y;
-  }
-  let tok;
-  while((tok=readTok())){
-    if(tok.t!=='op'){ stack.push(tok); continue; }
-    const op=tok.v;
-    if(op==='['){
-      const arr=[]; let t2;
-      while((t2=readTok())){
-        if(t2.t==='op' && t2.v===']') break;
-        if(t2.t==='s'||t2.t==='num'||t2.t==='n') arr.push(t2.v);
-      }
-      stack.push(arr); continue;
-    }
-    if(op==='<<'){ let depth=1, t2; while((t2=readTok())&&depth>0){ if(t2.t==='op'&&t2.v==='<<') depth++; if(t2.t==='op'&&t2.v===']') {} if(t2.t==='op'&&t2.v==='>>') depth--; } stack.push({}); continue; }
-    if(op==='BT'){ tx=0; ty=0; lx=0; ly=0; }
-    else if(op==='Tf'){ const nm=stack[stack.length-2], sz=stack[stack.length-1]; if(typeof nm==='string') font=fonts[nm]||null; if(typeof sz==='number') fo
+let D;
+const R=o=>{for(let i=0;o instanceof Ref&&i<30;i++)o=D.obj(o.n);return o instanceof Ref?undefined:o};
+const g=(o,k)=>{o=R(o);if(o instanceof Stm)o=o.d;return isD(o)?R(o[k]):undefined};
+async function inflate(u){
+ const ds=new DecompressionStream('deflate'),w=ds.writable.getWriter();w.write(u).catch(()=>{});w.close().catch(()=>{});
+ const r=ds.readable.getReader(),ch=[];let n=0;
+ try{for(;;){const x=await r.read();if(x.done)break;ch.push(x.value);n+=x.value.length}}catch(e){}
+ const o=new Uint8Array(n);let p=0;for(const c of ch){o.set(c,p);p+=c.length}return o}
+function unpred(d,p){
+ const cols=g(p,'Columns')||1,nc=g(p,'Colors')||1,bp=g(p,'BitsPerComponent')||8,bpp=Math.max(1,nc*bp>>3),rb=Math.ceil(cols*nc*bp/8),rows=Math.floor(d.length/(rb+1)),o=new Uint8Array(rows*rb);
+ for(let r=0;r<rows;r++){const ft=d[r*(rb+1)],si=r*(rb+1)+1,oi=r*rb;
+  for(let i=0;i<rb;i++){const x=d[si+i],a=i>=bpp?o[oi+i-bpp]:0,b=r?o[oi-rb+i]:0,c=r&&i>=bpp?o[oi-rb+i-bpp]:0;let v;
+   switch(ft){case 1:v=x+a;break;case 2:v=x+b;break;case 3:v=x+((a+b)>>1);break;
+    case 4:{const pp=a+b-c,pa=Math.abs(pp-a),pb=Math.abs(pp-b),pc=Math.abs(pp-c);v=x+(pa<=pb&&pa<=pc?a:pb<=pc?b:c);break}
+    default:v=x}
+   o[oi+i]=v}}
+ return o}
+async function sd(st){
+ let d=st.raw;const f=R(st.d.Filter),fa=f===undefined?[]:Array.isArray(f)?f.map(R):[f],pp=R(st.d.DecodeParms),P=Array.isArray(pp)?pp.map(R):[pp];
+ for(let i=0;i<fa.length;i++){const n=fa[i];
+  if(n==='FlateDecode'||n==='Fl'){d=await inflate(d);const p=P[i];if(isD(p)&&R(p.Predictor)>=10)d=unpred(d,p)}
+  else if(n==='ASCIIHexDecode'||n==='AHx')d=Uint8Array.from((b2s(d).replace(/[^0-9a-fA-F]/g,'').match(/../g)||[]).map(h=>parseInt(h,16)));
+  else return{d,stop:n}}
+ return{d,stop:null}}
+const sdata=async st=>(await sd(st)).d;
+async function load(buf){
+ const s=b2s(buf),tab={},cache={},os={};
+ for(const m of s.matchAll(/(\d+)\s+\d+\s+obj\b/g))tab[m[1]]=m.index+m[0].length;
+ if(/\/Encrypt\s*(?:\d+\s+\d+\s+R|<<)/.test(s))throw Error('enc');
+ const obj=n=>{
+  if(n in cache)return cache[n];let v;
+  if(n in tab){const lx=new Lx(s,tab[n],1);v=lx.get();
+   if(isD(v)){lx.skip();if(s.startsWith('stream',lx.p)){let q=lx.p+6;if(s[q]==='\r')q++;if(s[q]==='\n')q++;
+    let L=R(v.Length);
+    if(!(typeof L==='number'&&/^\s*endstream/.test(s.substr(q+L,24)))){const e=s.indexOf('endstream',q);L=(e<0?s.length:e)-q;if(s[q+L-1]==='\n')L--;if(s[q+L-1]==='\r')L--}
+    v=new Stm(v,buf.subarray(q,q+L))}}}
+  else if(n in os){const o=os[n];v=new Lx(o.t,o.p,1).get()}
+  return cache[n]=v};
+ D={obj,fc:new Map,pages:[]};
+ for(const k in tab)if(s.substr(tab[k],300).includes('/ObjStm')){const st=obj(+k);if(!(st instanceof Stm))continue;
+  try{const t=b2s(await sdata(st)),N=R(st.d.N),F=R(st.d.First),h=t.slice(0,F).trim().split(/\s+/).map(Number);
+   for(let i=0;i<N;i++)if(!(h[2*i] in tab)&&!(h[2*i] in os))os[h[2*i]]={t,p:F+h[2*i+1]}}catch(e){}}
+ let root;const rm=[...s.matchAll(/\/Root\s+(\d+)\s+\d+\s+R/g)];if(rm.length)root=R(new Ref(+rm[rm.length-1][1]));
+ if(!isD(root)||!R(root.Pages)){root=null;for(const k in tab){const o=obj(+k);if(isD(o)&&o.Type==='Catalog'){root=o;break}}}
+ const out=[];
+ (function w(n,inh,dp){n=R(n);if(!isD(n)||dp>50)return;const i={...inh};
+  for(const k of['Resources','MediaBox','CropBox','Rotate'])if(n[k]!==undefined)i[k]=n[k];
+  const kd=R(n.Kids);if(Array.isArray(kd)&&n.Type!=='Page')kd.forEach(c=>w(c,i,dp+1));else out.push({d:n,i})})(root&&root.Pages,{},0);
+ if(!out.length)for(const k in tab){const o=obj(+k);if(isD(o)&&o.Type==='Page')out.push({d:o,i:o})}
+ D.pages=out.map(({d,i})=>{
+  let b=R(i.CropBox||i.MediaBox);b=Array.isArray(b)&&b.length>=4?b.map(R).map(Number):[0,0,612,792];
+  const x0=Math.min(b[0],b[2]),x1=Math.max(b[0],b[2]),y0=Math.min(b[1],b[3]),y1=Math.max(b[1],b[3]),rot=(((R(i.Rotate)||0)%360)+360)%360,w=x1-x0||612,h=y1-y0||792;
+  return{d,res:i.Resources,x0,y0,x1,y1,rot,w:rot%180?h:w,h:rot%180?w:h}});
+ return D}
+const u16=h=>h.padStart(Math.ceil(h.length/4)*4,'0').replace(/..../g,x=>String.fromCharCode(parseInt(x,16)));
+function cmap(t){const m=new Map;
+ for(const b of t.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))for(const x of b[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]*)>/g))m.set(parseInt(x[1],16),u16(x[2]));
+ for(const b of t.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))for(const x of b[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(\[[^\]]*\]|<[0-9a-fA-F]*>)/g)){
+  const a=parseInt(x[1],16),z=Math.min(parseInt(x[2],16),a+65535),d=x[3];
+  if(d[0]==='['){let i=0;for(const y of d.matchAll(/<([0-9a-fA-F]*)>/g))m.set(a+i++,u16(y[1]))}
+  else{const h=d.slice(1,-1).padStart(4,'0'),pre=h.slice(0,-4),l=parseInt(h.slice(-4),16);for(let c=a;c<=z;c++)m.set(c,u16(pre+(l+c-a).toString(16).padStart(4,'0')))}}
+ return m}
+const GL={space:32,exclam:33,quotedbl:34,numbersign:35,dollar:36,percent:37,ampersand:38,quotesingle:39,parenleft:40,parenright:41,asterisk:42,plus:43,comma:44,hyphen:45,minus:8722,period:46,slash:47,colon:58,semicolon:59,less:60,equal:61,greater:62,question:63,at:64,bracketleft:91,backslash:92,bracketright:93,asciicircum:94,underscore:95,grave:96,braceleft:123,bar:124,braceright:125,asciitilde:126,bullet:8226,endash:8211,emdash:8212,quoteleft:8216,quoteright:8217,quotedblleft:8220,quotedblright:8221,quotesinglbase:8218,quotedblbase:8222,ellipsis:8230,dagger:8224,daggerdbl:8225,fi:64257,fl:64258,ff:64256,ffi:64259,ffl:64260,Euro:8364,trademark:8482,copyright:169,registered:174,degree:176,multiply:215,divide:247,section:167,paragraph:182,germandbls:223,ae:230,AE:198,oe:339,OE:338,oslash:248,Oslash:216,zero:48,one:49,two:50,three:51,four:52,five:53,six:54,seven:55,eight:56,nine:57};
+const AC={acute:'\u0301',grave:'\u0300',circumflex:'\u0302',tilde:'\u0303',dieresis:'\u0308',ring:'\u030a',cedilla:'\u0327',caron:'\u030c'};
+function g2u(n){
+ if(n.length===1)return n;if(GL[n]!==undefined)return String.fromCodePoint(GL[n]);
+ let m=/^uni([0-9A-Fa-f]{4})$/.exec(n)||/^u([0-9A-Fa-f]{4,6})$/.exec(n);if(m)return String.fromCodePoint(parseInt(m[1],16));
+ m=/^([A-Za-z])(acute|grave|circumflex|tilde|dieresis|ring|cedilla|caron)$/.exec(n);return m?(m[1]+AC[m[2]]).normalize('NFC'):''}
+const TW=new TextDecoder('windows-1252');let TM;try{TM=new TextDecoder('macintosh')}catch(e){}TM=TM||TW;
+async function mkFont(fd){
+ const F={w:Object.create(null),dw:0,two:0,hasW:0,mc:new Map},sub=R(fd.Subtype);let desc=fd;
+ if(sub==='Type3')return null;
+ if(sub==='Type0'){F.two=1;desc=R(R(fd.DescendantFonts)[0]);F.dw=R(desc.DW)??1000;
+  const W=R(desc.W);if(Array.isArray(W))for(let i=0;i<W.length;){const c=R(W[i]),n=R(W[i+1]);
+   if(Array.isArray(n)){n.forEach((v,j)=>F.w[c+j]=R(v));i+=2}else{const w=R(W[i+2]);for(let k=c;k<=n&&k-c<65536;k++)F.w[k]=w;i+=3}}}
+ else{const fc=R(fd.FirstChar)|0,ws=R(fd.Widths);if(Array.isArray(ws)){F.hasW=1;ws.forEach((v,i)=>F.w[fc+i]=R(v))}F.dw=R(g(fd,'FontDescriptor')&&R(R(fd.FontDescriptor).MissingWidth))||0}
+ const dc=R(desc.FontDescriptor),nm=String(R(desc.BaseFont)||R(fd.BaseFont)||'').replace(/^[A-Z]{6}\+/,''),fl=(isD(dc)&&R(dc.Flags))|0;
+ const mono=fl&1||/cour|mono|consol/i.test(nm),sans=/arial|helv|sans|calibri|verdana|tahoma|segoe|roboto|gothic/i.test(nm),
+  serif=!sans&&(/times|georgia|garamond|palat|bookman|cambria|minion|charter|serif|^cm[a-z]/i.test(nm)||fl&2);
+ F.font=(/ital|obli/i.test(nm)||fl&64?'italic ':'')+(/bold|black|heavy|demi/i.test(nm)||fl&262144?'bold ':'')+'100px '+(mono?'"Courier New",monospace':serif?'"Times New Roman","Noto Serif",serif':'Arial,Roboto,sans-serif');
+ const tu=R(fd.ToUnicode);if(tu instanceof Stm){try{F.tu=cmap(b2s(await sdata(tu)))}catch(e){}}
+ if(!F.two){const en=R(fd.Encoding),be=typeof en==='string'?en:isD(en)?R(en.BaseEncoding):'';F.mac=be==='MacRomanEncoding';
+  const df=isD(en)?R(en.Differences):null;
+  if(Array.isArray(df)){F.dm={};let c=0;for(let x of df){x=R(x);if(typeof x==='number')c=x;else if(typeof x==='string'){const u=g2u(x);if(u)F.dm[c]=u;c++}}}}
+ F.ch=c=>{const t=F.tu&&F.tu.get(c);if(t!==undefined)return t;if(F.two)return'';if(F.dm&&F.dm[c])return F.dm[c];return c<32?'':(F.mac?TM:TW).decode(Uint8Array.of(c))};
+ return F}
+const rgb=(r,g,b)=>{const h=v=>Math.round(Math.max(0,Math.min(1,v))*255);return`rgb(${h(r)},${h(g)},${h(b)})`};
+const cc=(a,f)=>{const n=a.length;if(f==='Pattern')return'rgb(150,150,150)';if(f==='Separation'&&n===1)return rgb(1-a[0],1-a[0],1-a[0]);
+ if(n===1)return rgb(a[0],a[0],a[0]);if(n===3)return rgb(a[0],a[1],a[2]);if(n===4){const k=1-a[3];return rgb((1-a[0])*k,(1-a[1])*k,(1-a[2])*k)}return'rgb(0,0,0)'};
+const cmyk=(c,m,y,k)=>[(255-c)*(255-k)/255,(255-m)*(255-k)/255,(255-y)*(255-k)/255];
+async function raster(x,d,fc){
+ const w=R(x.d.Width),h=R(x.d.Height),im=R(x.d.ImageMask)===true,bpc=im?1:R(x.d.BitsPerComponent)||8,cs=R(x.d.ColorSpace),fam=Array.isArray(cs)?R(cs[0]):cs;
+ let nc=1,pal=null,pn=3;const dm=R(x.d.Decode),inv=(Array.isArray(dm)&&R(dm[0])>R(dm[1]))!==(fam==='Separation');
+ const fn=f=>f==='DeviceRGB'||f==='RGB'||f==='CalRGB'?3:f==='DeviceCMYK'||f==='CMYK'?4:1;
+ if(fam==='ICCBased')nc=R(g(cs[1],'N'))||3;
+ else if(fam==='Indexed'||fam==='I'){const b=R(cs[1]);pn=Array.isArray(b)?(R(b[0])==='ICCBased'?R(g(b[1],'N'))||3:fn(R(b[0]))):fn(b);
+  const t=R(cs[3]);pal=t instanceof Stm?await sdata(t):Uint8Array.from(t.v,c=>c.charCodeAt(0))}
+ else nc=fn(fam);
+ const rb=Math.ceil(w*nc*bpc/8),mx=(1<<bpc)-1,sc=bpc===16?255:mx,o=new Uint8ClampedArray(w*h*4),m=(fc||'').match(/\d+/g)||[0,0,0];
+ if(bpc===8&&nc===3&&!pal&&!inv){for(let y=0;y<h;y++){let p=y*rb,q=y*w*4;for(let i=0;i<w;i++,p+=3,q+=4){o[q]=d[p];o[q+1]=d[p+1];o[q+2]=d[p+2];o[q+3]=255}}return new ImageData(o,w,h)}
+ for(let y=0;y<h;y++){const ro=y*rb,sp=i=>bpc===8?d[ro+i]:bpc===16?d[ro+2*i]:(d[ro+((i*bpc)>>3)]>>(8-bpc-((i*bpc)&7)))&mx;
+  for(let i=0;i<w;i++){const q=(y*w+i)*4;
+   if(im){const v=sp(i);o[q]=m[0];o[q+1]=m[1];o[q+2]=m[2];o[q+3]=(inv?v===1:v===0)?255:0;continue}
+   let r,gg,b;
+   if(pal){const k=sp(i)*pn;[r,gg,b]=pn===3?[pal[k],pal[k+1],pal[k+2]]:pn===1?[pal[k],pal[k],pal[k]]:cmyk(pal[k],pal[k+1],pal[k+2],pal[k+3])}
+   else if(nc===1){r=gg=b=sp(i)*255/sc;if(inv)r=gg=b=255-r}
+   else if(nc===3){r=sp(3*i)*255/sc;gg=sp(3*i+1)*255/sc;b=sp(3*i+2)*255/sc;if(inv){r=255-r;gg=255-gg;b=255-b}}
+   else[r,gg,b]=cmyk(sp(4*i)*255/sc,sp(4*i+1)*255/sc,sp(4*i+2)*255/sc,sp(4*i+3)*255/sc);
+   o[q]=r;o[q+1]=gg;o[q+2]=b;o[q+3]=255}}
+ return new ImageData(o,w,h)}
+async function img(x,X,G){
+ const w=R(x.d.Width),h=R(x.d.Height);if(!(w>0&&h>0))return;
+ const{d,stop}=await sd(x);let src;
+ if(stop==='DCTDecode'||stop==='DCT')src=await createImageBitmap(new Blob([d],{type:'image/jpeg'}));
+ else if(stop){X.fillStyle='rgb(225,225,225)';X.fillRect(0,0,1,1);return}
+ else src=await raster(x,d,G.fc);
+ const sm=R(x.d.SMask),mk=R(x.d.Mask),iw=src.width,ih=src.height;let s2=src;
+ if(src instanceof ImageData||sm instanceof Stm||mk instanceof Stm){
+  const c=document.createElement('canvas');c.width=iw;c.height=ih;const cx=c.getContext('2d');
+  if(src instanceof ImageData)cx.putImageData(src,0,0);else cx.drawImage(src,0,0);
+  const mm=sm instanceof Stm?sm:mk instanceof Stm?mk:null;
+  if(mm){const r=await sd(mm);if(!r.stop){const q=await raster(mm,r.d,'rgb(0,0,0)'),ch=mm===sm?0:3,id=cx.getImageData(0,0,iw,ih),p=id.data;
+   for(let y=0;y<ih;y++)for(let i=0;i<iw;i++)p[(y*iw+i)*4+3]=q.data[(((y*q.height/ih)|0)*q.width+((i*q.width/iw)|0))*4+ch];
+   cx.putImageData(id,0,0)}}
+  s2=c}
+ X.save();X.transform(1/iw,0,0,-1/ih,0,1);X.globalAlpha=G.fa;X.imageSmoothingQuality='high';X.drawImage(s2,0,0);X.restore()}
+const G0={fc:'rgb(0,0,0)',sc:'rgb(0,0,0)',fa:1,sa:1,font:null,fs:1,tc:0,tw:0,th:1,tl:0,rise:0,tr:0,fcf:'',scf:''};
+async function exec(txt,res,X,G,dp,t){
+ res=R(res);const lx=new Lx(txt,0,0),stk=[];let a=[],cl=null,tm=[1,0,0,1,0,0],tlm=tm,n=0,px=0,py=0,sx=0,sy=0;
+ const mw=(F,ch)=>{let w=F.mc.get(ch);if(w===undefined){X.font=F.font;w=X.measureText(ch).width;F.mc.set(ch,w)}return w};
+ const mv=(x,y)=>{tlm=[tlm[0],tlm[1],tlm[2],tlm[3],x*tlm[0]+y*tlm[2]+tlm[4],x*tlm[1]+y*tlm[3]+tlm[5]];tm=tlm};
+ const adv=d=>{tm=[tm[0],tm[1],tm[2],tm[3],tm[4]+d*tm[0],tm[5]+d*tm[1]]};
+ const pt=(f,s,r)=>{if(f){X.globalAlpha=G.fa;X.fillStyle=G.fc;X.fill(r||'nonzero')}if(s){X.globalAlpha=G.sa;X.strokeStyle=G.sc;X.stroke()}X.globalAlpha=1;if(cl){X.clip(cl);cl=null}X.beginPath()};
+ const show=s=>{const F=G.font;if(!F)return;const two=F.two;
+  for(let i=0;i<s.length;i+=two?2:1){
+   const c=two?(s.charCodeAt(i)<<8|s.charCodeAt(i+1)):s.charCodeAt(i),ch=F.ch(c);
+   let w=F.w[c];if(w===undefined)w=two||F.hasW?F.dw:ch?mw(F,ch)*10:500;
+   if(ch&&ch!==' '&&ch!=='\u00a0'&&G.tr%4!==3){
+    const m=mul([G.fs*G.th,0,0,G.fs,0,G.rise],tm),q=mw(F,ch);
+    X.save();X.transform(m[0],m[1],m[2],m[3],m[4],m[5]);X.scale(.01,-.01);if(q>0)X.scale(Math.min(1.4,Math.ma
